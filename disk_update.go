@@ -109,6 +109,8 @@ func (m *mockClient) StartUpdateDisk(id DiskID, params UpdateDiskParameters, _ .
 	if err := disk.Lock(); err != nil {
 		return nil, err
 	}
+	diskCopy := *disk
+	disk = &diskCopy
 	if alias := params.Alias(); alias != nil {
 		disk = disk.WithAlias(alias)
 	}
