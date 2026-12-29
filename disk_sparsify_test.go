@@ -20,7 +20,7 @@ func TestDiskAdvancedOptionsAndSparsify(t *testing.T) {
 
 	disk, err := client.CreateDisk(
 		helper.GetStorageDomainID(),
-		ovirtclient.ImageFormatRaw,
+		ovirtclient.ImageFormatCow,
 		ovirtclient.MinDiskSizeOVirt,
 		params,
 	)
@@ -41,6 +41,10 @@ func TestDiskAdvancedOptionsAndSparsify(t *testing.T) {
 		t.Fatalf("expected Backup %q, got %q", ovirtclient.DiskBackupIncremental, disk.Backup())
 	}
 
+	if err := disk.Sparsify(); err != nil {
+		t.Fatalf("failed to sparsify disk: %v", err)
+	}
+
 	updated, err := disk.Update(
 		ovirtclient.UpdateDiskParams().
 			WithWipeAfterDelete(false).
@@ -58,9 +62,5 @@ func TestDiskAdvancedOptionsAndSparsify(t *testing.T) {
 	}
 	if updated.Backup() != ovirtclient.DiskBackupNone {
 		t.Fatalf("expected Backup %q after update, got %q", ovirtclient.DiskBackupNone, updated.Backup())
-	}
-
-	if err := updated.Sparsify(); err != nil {
-		t.Fatalf("failed to sparsify disk: %v", err)
 	}
 }
