@@ -89,9 +89,11 @@ func convertSDKVNICProfile(sdkObject *ovirtsdk.VnicProfile, client Client) (VNIC
 type vnicProfile struct {
 	client Client
 
-	id        VNICProfileID
-	networkID NetworkID
-	name      string
+	id            VNICProfileID
+	networkID     NetworkID
+	name          string
+	description   string
+	portMirroring bool
 }
 
 func (v vnicProfile) Remove(retries ...RetryStrategy) error {

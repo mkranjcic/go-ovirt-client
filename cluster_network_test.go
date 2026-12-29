@@ -70,7 +70,7 @@ func TestClusterNetworks(t *testing.T) {
 		}
 	}
 	if networkID == "" {
-		networkID = allNetworks[0].ID()
+		t.Skip("no compatible unattached network available for cluster")
 	}
 
 	if err := client.AddClusterNetwork(clusterID, networkID); err != nil {
