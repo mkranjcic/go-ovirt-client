@@ -11,12 +11,18 @@ func TestVMPermissionsLifecycle(t *testing.T) {
 	client := helper.GetClient()
 
 	users, err := client.ListUsers()
-	if err != nil || len(users) == 0 {
+	if err != nil {
 		t.Fatalf("failed to list users: %v", err)
 	}
+	if len(users) == 0 {
+		t.Skip("no users available")
+	}
 	roles, err := client.ListRoles()
-	if err != nil || len(roles) == 0 {
+	if err != nil {
 		t.Fatalf("failed to list roles: %v", err)
+	}
+	if len(roles) == 0 {
+		t.Skip("no roles available")
 	}
 
 	vm, err := client.CreateVM(
@@ -36,13 +42,26 @@ func TestVMPermissionsLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to add VM permission: %v", err)
 	}
+	t.Cleanup(func() {
+		_ = perm.Remove()
+	})
 	if perm.UserID() != users[0].ID() || perm.RoleID() != roles[0].ID() {
 		t.Fatalf("unexpected permission fields: user=%s role=%s", perm.UserID(), perm.RoleID())
 	}
 
 	perms, err := client.ListVMPermissions(vm.ID())
-	if err != nil || len(perms) == 0 {
+	if err != nil {
 		t.Fatalf("failed to list VM permissions: %v", err)
+	}
+	found := false
+	for _, p := range perms {
+		if p.ID() == perm.ID() {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Fatalf("added permission %s not found in VM permissions list", perm.ID())
 	}
 
 	if err := perm.Remove(); err != nil {
