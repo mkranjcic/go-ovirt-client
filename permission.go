@@ -333,6 +333,9 @@ func (m *mockClient) ListRoles(_ ...RetryStrategy) ([]Role, error) {
 }
 
 func (m *mockClient) ListVMPermissions(vmID VMID, _ ...RetryStrategy) ([]Permission, error) {
+	if vmID == "" {
+		return nil, newError(EBadArgument, "VM ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 	if _, ok := m.vms[vmID]; !ok {
@@ -347,6 +350,15 @@ func (m *mockClient) ListVMPermissions(vmID VMID, _ ...RetryStrategy) ([]Permiss
 }
 
 func (m *mockClient) AddVMPermission(vmID VMID, userID UserID, roleID RoleID, _ ...RetryStrategy) (Permission, error) {
+	if vmID == "" {
+		return nil, newError(EBadArgument, "VM ID cannot be empty")
+	}
+	if userID == "" {
+		return nil, newError(EBadArgument, "user ID cannot be empty")
+	}
+	if roleID == "" {
+		return nil, newError(EBadArgument, "role ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 	if _, ok := m.vms[vmID]; !ok {
@@ -374,6 +386,12 @@ func (m *mockClient) AddVMPermission(vmID VMID, userID UserID, roleID RoleID, _ 
 }
 
 func (m *mockClient) RemoveVMPermission(vmID VMID, permissionID PermissionID, _ ...RetryStrategy) error {
+	if vmID == "" {
+		return newError(EBadArgument, "VM ID cannot be empty")
+	}
+	if permissionID == "" {
+		return newError(EBadArgument, "permission ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 	if _, ok := m.vms[vmID]; !ok {
