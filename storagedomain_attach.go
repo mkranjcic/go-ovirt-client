@@ -52,6 +52,17 @@ func (o *oVirtClient) DetachStorageDomain(
 	if storageDomainID == "" {
 		return newError(EBadArgument, "storage domain ID cannot be empty")
 	}
+	sd, err := o.GetStorageDomain(storageDomainID, retries...)
+	if err != nil {
+		return err
+	}
+	if sd.StorageType() == StorageDomainTypeLocalFS {
+		return newError(
+			EUnsupported,
+			"detaching localfs storage domain %s is not supported because it formats the domain",
+			storageDomainID,
+		)
+	}
 
 	return retry(
 		fmt.Sprintf("detaching storage domain %s from datacenter %s", storageDomainID, datacenterID),
@@ -154,7 +165,16 @@ func (m *mockClient) AttachStorageDomain(
 		m.attachedStorageDomains[datacenterID] = map[StorageDomainID]StorageDomainStatus{}
 	}
 	m.attachedStorageDomains[datacenterID][storageDomainID] = StorageDomainStatusActive
+	m.setStorageDomainStatusLocked(storageDomainID, StorageDomainStatusActive)
 	return nil
+}
+
+func (m *mockClient) setStorageDomainStatusLocked(storageDomainID StorageDomainID, status StorageDomainStatus) {
+	if sd, ok := m.storageDomains[storageDomainID]; ok {
+		updated := *sd
+		updated.status = status
+		m.storageDomains[storageDomainID] = &updated
+	}
 }
 
 func (m *mockClient) DetachStorageDomain(
@@ -174,10 +194,18 @@ func (m *mockClient) DetachStorageDomain(
 	if _, ok := m.dataCenters[datacenterID]; !ok {
 		return newError(ENotFound, "datacenter with ID %s not found", datacenterID)
 	}
+	if sd, ok := m.storageDomains[storageDomainID]; ok && sd.StorageType() == StorageDomainTypeLocalFS {
+		return newError(
+			EUnsupported,
+			"detaching localfs storage domain %s is not supported because it formats the domain",
+			storageDomainID,
+		)
+	}
 	if _, ok := m.attachedStorageDomains[datacenterID][storageDomainID]; !ok {
 		return newError(ENotFound, "storage domain %s is not attached to datacenter %s", storageDomainID, datacenterID)
 	}
 	delete(m.attachedStorageDomains[datacenterID], storageDomainID)
+	m.setStorageDomainStatusLocked(storageDomainID, StorageDomainStatusUnattached)
 	return nil
 }
 
@@ -199,6 +227,7 @@ func (m *mockClient) ActivateStorageDomain(
 		return newError(ENotFound, "storage domain %s is not attached to datacenter %s", storageDomainID, datacenterID)
 	}
 	m.attachedStorageDomains[datacenterID][storageDomainID] = StorageDomainStatusActive
+	m.setStorageDomainStatusLocked(storageDomainID, StorageDomainStatusActive)
 	return nil
 }
 
@@ -220,5 +249,6 @@ func (m *mockClient) DeactivateStorageDomain(
 		return newError(ENotFound, "storage domain %s is not attached to datacenter %s", storageDomainID, datacenterID)
 	}
 	m.attachedStorageDomains[datacenterID][storageDomainID] = StorageDomainStatusMaintenance
+	m.setStorageDomainStatusLocked(storageDomainID, StorageDomainStatusMaintenance)
 	return nil
 }

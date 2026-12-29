@@ -54,7 +54,19 @@ func TestStorageDomainAttachLifecycle(t *testing.T) {
 	if err := client.ActivateStorageDomain(dcID, sdID); err != nil {
 		t.Fatalf("failed to activate storage domain: %v", err)
 	}
+	if err := client.DeactivateStorageDomain(dcID, sdID); err != nil {
+		t.Fatalf("failed to deactivate storage domain before detach: %v", err)
+	}
 	if err := client.DetachStorageDomain(dcID, sdID); err != nil {
 		t.Fatalf("failed to detach storage domain: %v", err)
+	}
+	if _, isMock := client.(ovirtclient.MockClient); isMock {
+		sd, err := client.GetStorageDomain(sdID)
+		if err != nil {
+			t.Fatalf("failed to get storage domain after detach: %v", err)
+		}
+		if sd.Status() != ovirtclient.StorageDomainStatusUnattached {
+			t.Fatalf("expected unattached status after detach, got %q", sd.Status())
+		}
 	}
 }
