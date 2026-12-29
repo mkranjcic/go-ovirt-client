@@ -135,6 +135,12 @@ func (m *mockClient) AttachStorageDomain(
 	storageDomainID StorageDomainID,
 	_ ...RetryStrategy,
 ) error {
+	if datacenterID == "" {
+		return newError(EBadArgument, "datacenter ID cannot be empty")
+	}
+	if storageDomainID == "" {
+		return newError(EBadArgument, "storage domain ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -156,6 +162,12 @@ func (m *mockClient) DetachStorageDomain(
 	storageDomainID StorageDomainID,
 	_ ...RetryStrategy,
 ) error {
+	if datacenterID == "" {
+		return newError(EBadArgument, "datacenter ID cannot be empty")
+	}
+	if storageDomainID == "" {
+		return newError(EBadArgument, "storage domain ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -174,6 +186,12 @@ func (m *mockClient) ActivateStorageDomain(
 	storageDomainID StorageDomainID,
 	_ ...RetryStrategy,
 ) error {
+	if datacenterID == "" {
+		return newError(EBadArgument, "datacenter ID cannot be empty")
+	}
+	if storageDomainID == "" {
+		return newError(EBadArgument, "storage domain ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -189,6 +207,12 @@ func (m *mockClient) DeactivateStorageDomain(
 	storageDomainID StorageDomainID,
 	_ ...RetryStrategy,
 ) error {
+	if datacenterID == "" {
+		return newError(EBadArgument, "datacenter ID cannot be empty")
+	}
+	if storageDomainID == "" {
+		return newError(EBadArgument, "storage domain ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
