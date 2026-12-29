@@ -50,11 +50,37 @@ func TestClusterNetworks(t *testing.T) {
 	if err != nil || len(allNetworks) == 0 {
 		t.Fatalf("failed to list networks: %v", err)
 	}
-	networkID := allNetworks[0].ID()
+	attached, err := client.ListClusterNetworks(clusterID)
+	if err != nil {
+		t.Fatalf("failed to list cluster networks: %v", err)
+	}
+	attachedSet := make(map[ovirtclient.NetworkID]bool, len(attached))
+	var dcID ovirtclient.DatacenterID
+	for _, n := range attached {
+		attachedSet[n.ID()] = true
+		if dcID == "" {
+			dcID = n.DatacenterID()
+		}
+	}
+	var networkID ovirtclient.NetworkID
+	for _, n := range allNetworks {
+		if !attachedSet[n.ID()] && (dcID == "" || n.DatacenterID() == dcID) {
+			networkID = n.ID()
+			break
+		}
+	}
+	if networkID == "" {
+		networkID = allNetworks[0].ID()
+	}
 
 	if err := client.AddClusterNetwork(clusterID, networkID); err != nil {
 		t.Fatalf("failed to add cluster network: %v", err)
 	}
+	t.Cleanup(func() {
+		if err := client.RemoveClusterNetwork(clusterID, networkID); err != nil && !ovirtclient.HasErrorCode(err, ovirtclient.ENotFound) {
+			t.Errorf("failed to remove cluster network %s from %s: %v", networkID, clusterID, err)
+		}
+	})
 	networks, err := client.ListClusterNetworks(clusterID)
 	if err != nil {
 		t.Fatalf("failed to list cluster networks: %v", err)

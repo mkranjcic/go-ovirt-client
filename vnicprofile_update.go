@@ -121,6 +121,7 @@ func (m *mockClient) UpdateVNICProfile(
 	if !ok {
 		return nil, newError(ENotFound, "VNIC profile with ID %s not found", id)
 	}
+	updated := *existing
 	if params != nil && params.Name() != nil {
 		if *params.Name() == "" {
 			return nil, newError(EBadArgument, "VNIC profile name cannot be empty")
@@ -130,7 +131,8 @@ func (m *mockClient) UpdateVNICProfile(
 				return nil, newError(EConflict, "VNIC profile name is already in use")
 			}
 		}
-		existing.name = *params.Name()
+		updated.name = *params.Name()
 	}
-	return existing, nil
+	m.vnicProfiles[id] = &updated
+	return &updated, nil
 }

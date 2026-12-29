@@ -95,6 +95,9 @@ func (o *oVirtClient) RemoveClusterNetwork(clusterID ClusterID, networkID Networ
 }
 
 func (m *mockClient) ListClusterNetworks(clusterID ClusterID, _ ...RetryStrategy) ([]Network, error) {
+	if clusterID == "" {
+		return nil, newError(EBadArgument, "cluster ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -112,6 +115,12 @@ func (m *mockClient) ListClusterNetworks(clusterID ClusterID, _ ...RetryStrategy
 }
 
 func (m *mockClient) AddClusterNetwork(clusterID ClusterID, networkID NetworkID, _ ...RetryStrategy) error {
+	if clusterID == "" {
+		return newError(EBadArgument, "cluster ID cannot be empty")
+	}
+	if networkID == "" {
+		return newError(EBadArgument, "network ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
@@ -129,6 +138,12 @@ func (m *mockClient) AddClusterNetwork(clusterID ClusterID, networkID NetworkID,
 }
 
 func (m *mockClient) RemoveClusterNetwork(clusterID ClusterID, networkID NetworkID, _ ...RetryStrategy) error {
+	if clusterID == "" {
+		return newError(EBadArgument, "cluster ID cannot be empty")
+	}
+	if networkID == "" {
+		return newError(EBadArgument, "network ID cannot be empty")
+	}
 	m.lock.Lock()
 	defer m.lock.Unlock()
 
